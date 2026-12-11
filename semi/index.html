@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon semi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mon semi de Nice</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, premium fitness app
+   IDEA Apple Fitness summary screen, but for her half-marathon: rings, big photo cards, a coach's word of the day
+   PICTURE three activity rings (séances, renfo, prépa) + full-bleed photo cards of her runs
+   COLOUR true black, #1c1c1e cards, ring red #fa114f, green #a6ff00, cyan #00f0ff; white ink
+   TYPE system SF Pro with Inter fallback, 800 large titles
+   LAYOUT phone: title + avatar, rings card, next-session photo card, quote card, week list, gallery; laptop: two columns */
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--mute:#8e8e93;--line:#38383a;--red:#fa114f;--green:#a6ff00;--cyan:#00e4f0;--A:#a6ff00;--B:#fa114f;--C:#00e4f0;--R:#bf5af2;--X:#ffd60a;--Z:#ff9f0a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-block:calc(env(safe-area-inset-top,0px) + 18px) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.date{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font:800 clamp(34px,8vw,44px)/1.05 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;margin:2px 0 0}
+h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px 0 12px;letter-spacing:-.01em}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.grid{display:grid;gap:14px;margin-top:20px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.card .t{font-weight:600;font-size:17px}
+.rings{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
+.rings svg{width:clamp(130px,36vw,170px);height:auto;display:block}
+.rings circle{fill:none;stroke-linecap:round}
+@media(prefers-reduced-motion:no-preference){.rings .v{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}}
+.leg div{margin-bottom:10px}
+.leg small{display:block;font-size:15px;font-weight:600}
+.leg b{font:700 24px/1.1 -apple-system,"SF Pro Rounded",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.leg b i{font-style:normal;font-size:16px;opacity:.9}
+.photo{position:relative;border-radius:18px;overflow:hidden;min-height:400px;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:#111 center/cover no-repeat}
+.photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c 72%,#000 100%)}
+.photo>*{position:relative}
+.kick{font-size:13px;font-weight:700;color:var(--k,var(--green));text-transform:uppercase}
+.photo .big{font:800 30px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em;margin:4px 0}
+.photo .meta{color:#d1d1d6;font-size:15px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{font:600 17px -apple-system,Inter,sans-serif;border:0;border-radius:999px;padding:12px 22px;min-height:46px;cursor:pointer;background:var(--k,var(--green));color:#000}
+.btn.sec{background:#ffffff26;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.btn:focus-visible,.wk:focus-visible,.row button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.quote{font:700 clamp(24px,5.5vw,32px)/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em}
+.count{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.count b{font:800 64px/1 -apple-system,"SF Pro Rounded",Inter,sans-serif;color:var(--cyan);font-variant-numeric:tabular-nums}
+.count span{color:var(--mute)}
+.weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.wk{scroll-snap-align:start;flex:none;width:58px;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:8px 0;cursor:pointer;font:inherit}
+.wk small{display:block;font-size:12px;color:var(--mute)}
+.wk b{font-size:17px}
+.wk svg{display:block;margin:6px auto 0}
+.wk[aria-pressed=true]{background:#fff;color:#000}.wk[aria-pressed=true] small{color:#555}
+.whead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px 2px 8px;flex-wrap:wrap}
+.whead span{color:var(--mute);font-size:15px}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.ic{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--k) 22%,#000);display:grid;place-items:center}
+.ic svg{width:24px;height:24px}
+.row .d{font-size:13px;color:var(--mute)}
+.row .x{font-weight:600}
+.row.done .x{color:var(--mute)}
+.row button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;color:#000;font-weight:800}
+.row.done button{background:var(--k);border-color:var(--k)}
+.row textarea{grid-column:2/4;font:16px -apple-system,Inter,sans-serif;background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;resize:vertical;min-height:40px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}
+.tile{flex:none;width:min(64vw,250px);aspect-ratio:3/4;scroll-snap-align:start;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:flex-end;padding:14px;background:#111 center/cover no-repeat}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#000d)}
+.tile p{position:relative;margin:0;font:700 18px/1.25 -apple-system,"SF Pro Display",Inter,sans-serif}
+.gnav{display:flex;gap:8px}
+.gnav button{width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:#fff;cursor:pointer;font-size:18px}
+.pace{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pace:first-of-type{border-top:0}
+.pace span{display:flex;align-items:center;gap:10px}
+.pace i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+.pace b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tip{color:#d1d1d6;font-size:15px;margin:8px 0 0}
+.foot{color:var(--mute);font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="head">
+    <div style="display:flex;align-items:flex-end;gap:12px"><img src="logo.svg" alt="Logo Mon semi de Nice" width="52" height="52" style="flex:none;margin-bottom:4px"><div><div class="date" id="date"></div><h1>Mon semi de Nice</h1></div></div>
+    <img class="av" src="img/avatar.jpg" alt="Méline">
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="t">Anneaux de la semaine</div>
+      <div class="rings">
+        <svg viewBox="0 0 170 170" aria-label="Anneaux de progression">
+          <circle cx="85" cy="85" r="72" stroke="#3a0a17" stroke-width="18"/><circle class="v" id="r1" cx="85" cy="85" r="72" stroke="var(--red)" stroke-width="18" transform="rotate(-90 85 85)"/>
+          <circle cx="85" cy="85" r="51" stroke="#2a3d00" stroke-width="18"/><circle class="v" id="r2" cx="85" cy="85" r="51" stroke="var(--green)" stroke-width="18" transform="rotate(-90 85 85)"/>
+          <circle cx="85" cy="85" r="30" stroke="#003a3d" stroke-width="18"/><circle class="v" id="r3" cx="85" cy="85" r="30" stroke="var(--cyan)" stroke-width="18" transform="rotate(-90 85 85)"/>
+        </svg>
+        <div class="leg">
+          <div><small>Séances</small><b style="color:var(--red)" id="l1">0/3</b></div>
+          <div><small>Renfo</small><b style="color:var(--green)" id="l2">0/1</b></div>
+          <div><small>Prépa</small><b style="color:var(--cyan)" id="l3">0/48<i> séances</i></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="photo" id="next"></div>
+    <div class="card"><div class="t" style="color:var(--mute);font-size:15px">Le mot du coach</div><div class="quote" id="quote" style="margin-top:8px"></div></div>
+    <div class="card"><div class="t" style="color:var(--mute);font-size:15px">Semi de Nice · 4 avril 2027 · 8h</div><div class="count"><b id="jours">J-</b><span>avant le départ · objectif 1h55</span></div></div>
+  </div>
+
+  <h2>Programme</h2>
+  <div class="weeks" id="weeks" role="tablist" aria-label="Semaines"></div>
+  <div class="whead"><b id="wtitle"></b><span id="wtag"></span></div>
+  <div class="list" id="list"></div>
+
+  <div class="whead" style="margin-top:34px"><h2 style="margin:0">Pour te donner envie</h2><div class="gnav"><button aria-label="Photo précédente" data-g="-1">‹</button><button aria-label="Photo suivante" data-g="1">›</button></div></div>
+  <div class="gal" id="gal"></div>
+
+  <div class="grid">
+    <div class="card"><div class="t" style="margin-bottom:6px">Tes allures</div>
+      <div class="pace" style="--k:var(--green)"><span><i></i>Footing</span><b>6:00-6:30 /km</b></div>
+      <div class="pace" style="--k:var(--red)"><span><i></i>Allure semi</span><b>5:20-5:30 /km</b></div>
+      <div class="pace" style="--k:var(--red)"><span><i></i>Rapide</span><b>4:40-4:55 /km</b></div>
+      <div class="pace" style="--k:var(--cyan)"><span><i></i>Sortie longue</span><b>6:00-6:40 /km</b></div>
+      <p class="tip">Sans montre : footing, tu parles en phrases. Allure semi, quelques mots. Rapide, plus un mot mais tu gardes le contrôle.</p>
+    </div>
+    <div class="card"><div class="t" style="margin-bottom:6px">Les bons réflexes</div>
+      <p class="tip"><b>Qualité</b> : 15 min d'échauffement lent, 10 min de retour au calme. Récup en trottinant. Fractionnés de lampadaire en lampadaire.</p>
+      <p class="tip"><b>Où</b> : la Prom depuis Carras le matin, Simone Veil pour les fractionnés, Carras vers le port pour les sorties longues.</p>
+      <p class="tip"><b>Tibias</b> : douleur qui revient à chaque sortie ou le lendemain, c'est pause et kiné.</p>
+    </div>
+  </div>
+  <div class="foot" id="sync"></div>
+</div>
+
+<script>
+{
+const T={A:"Footing",B:"Qualité",C:"Sortie longue",R:"Renfo",X:"Test 10 km",Z:"Semi-marathon"};
+const W=[
+["","",[["B",2,"Mer 7h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["Noël","",[["B",2,"Mer","6 × 2 min rapide / 1'30 trot"],["A",4,"Ven","30 min"],["C",6,"Dim","8 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["","",[["B",2,"Mer","3 × 8 min allure semi / 2 min trot"],["A",4,"Ven","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["allégée","",[["B",2,"Mer 7h","10 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["école","",[["B",1,"Mar 14h","3 × 10 min allure semi / 2 min trot"],["A",3,"Jeu 7h","35 min"],["C",6,"Dim","10 km"],["R",0,"Lun soir","20 min à la maison"]]],
+["","",[["B",2,"Mer 7h","5 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["école","",[["A",0,"Lun 16h","40 min"],["B",2,"Mer 14h","2 × 15 min allure semi / 3 min trot"],["C",6,"Dim","12 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["allégée","",[["B",2,"Mer 9h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven midi","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["école","",[["A",0,"Lun 7h","40 min"],["B",2,"Mer 14h","3 × 12 min allure semi / 3 min trot"],["C",6,"Dim","13 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["test","",[["B",2,"Mer 7h","4 × 2 min rapide / 2 min trot, léger"],["A",4,"Ven 7h","35 min"],["X",6,"Dim","10 km à fond. Moins de 50 min : on vise 1h50"],["R",1,"Mar soir","20 min à la maison"]]],
+["","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","14 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["allégée","",[["B",2,"Mer 7h","6 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["","",[["B",2,"Mer 7h","3 × 15 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","16 km"],["R",1,"Mar soir","20 min à la maison"]]],
+["la plus longue","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","18 km lent"],["R",1,"Mar soir","20 min à la maison"]]],
+["affûtage","",[["B",2,"Mer 7h","2 × 10 min allure semi / 3 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","12 km"],["R",1,"Mar soir","gainage seulement"]]],
+["course","",[["A",1,"Mar","25 min lent + 4 accélérations de 20 s"],["A",3,"Jeu","20 min très lent"],["Z",6,"Dim 8h","21,1 km. C'est ton jour."],["R",0,"Lun","gainage léger ou rien"]]]
+];
+
+const Q=[
+["Le plus dur, c'est de mettre tes baskets. Le reste, c'est de la route.","miroirs"],
+["Lente aujourd'hui, solide le 4 avril.","nuit"],
+["Personne ne regrette une sortie faite.","galets2"],
+["15 ans de gym. Tu sais déjà ce que veut dire s'entraîner.","hall"],
+["Chaque kilomètre d'aujourd'hui, c'est une minute gagnée le jour J.","galets"],
+["Imagine la ligne d'arrivée sur la Prom. Maintenant, va la chercher.","hall"],
+["Tenue validée. Il manque juste toi dehors.","asc"],
+["Les jours sans comptent aussi, tant que tu reviens.","flemme"],
+["Ton toi du 4 avril te remercie déjà.","entree"],
+["Pas besoin d'envie. Juste de 10 minutes, après ça vient.","langue"],
+["Sérieuse dans l'effort, jamais dans la vie.","galets2"],
+["Même avec une barbe, tu cours plus vite que ta flemme.","barbe"]
+];
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const day0=new Date(2026,11,14);
+const at=(w,o)=>new Date(2026,11,14+w*7+o);
+const fmt=d=>d.getDate()+" "+MOIS[d.getMonth()];
+const S=[];W.forEach(([note,,ss],wi)=>ss.forEach(([k,o,lab,txt])=>S.push({id:("s"+(wi+1)+"-"+k+o).toLowerCase(),w:wi,k,lab,txt,date:at(wi,o)})));
+S.sort((a,b)=>a.w-b.w||a.date-b.date);
+const runs=S.filter(s=>s.k!=="R");
+const today=new Date();today.setHours(0,0,0,0);
+const nowWeek=Math.min(15,Math.max(0,Math.floor((today-day0)/864e5/7)));
+const state={};let sel=nowWeek,db=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isDone=s=>!!(state[s.id]&&state[s.id].done);
+const ICON={A:'<path d="M13 4a2 2 0 1 0 0 .01M8 21l2-6 3 2v5M10 15l1-6 4 3 3-1M11 9 7 11 6 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+B:'<path d="M13 2 5 13h6l-1 9 8-11h-6z" fill="currentColor"/>',C:'<path d="M3 17c3-6 6-6 9 0s6 6 9 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7" r="2.5" fill="currentColor"/>',
+R:'<path d="M3 12h3m12 0h3M6 8v8m3-6v4m6-4v4m3-6v8M9 12h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',X:'<path d="M12 3v18M5 7h14M7 17h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',Z:'<path d="M5 21V4h11l-2 4 2 4H5" fill="currentColor"/>'};
+const icon=k=>`<div class="ic" style="--k:var(--${k});color:var(--${k})"><svg viewBox="0 0 24 24">${ICON[k]}</svg></div>`;
+
+$("date").textContent=JOURS[new Date().getDay()]+" "+new Date().getDate()+" "+MOIS[new Date().getMonth()];
+$("jours").textContent="J-"+Math.max(0,Math.round((new Date(2027,3,4)-today)/864e5));
+const qi=Math.floor(today/864e5)%Q.length;$("quote").textContent=Q[qi][0];
+
+function ring(id,r,f){const c=2*Math.PI*r,e=$(id);e.style.strokeDasharray=c;e.style.strokeDashoffset=c*(1-Math.min(1,f))}
+function rings(){
+  const wk=S.filter(s=>s.w===nowWeek),r=wk.filter(s=>s.k!=="R"),rr=wk.filter(s=>s.k==="R");
+  const a=r.filter(isDone).length,b=rr.filter(isDone).length,c=runs.filter(isDone).length;
+  ring("r1",72,a/r.length);ring("r2",51,b/Math.max(1,rr.length));ring("r3",30,c/runs.length);
+  $("l1").textContent=a+"/"+r.length;$("l2").textContent=b+"/"+rr.length;$("l3").innerHTML=c+"/"+runs.length+"<i> séances</i>";
+}
+function next(){
+  const s=runs.find(s=>!isDone(s)&&s.date>=today)||runs.find(s=>!isDone(s)),el=$("next");
+  if(!s){el.style.backgroundImage="url(img/miroirs.jpg)";el.innerHTML='<div class="kick" style="--k:var(--Z)">Prépa terminée</div><div class="big">Plus que la ligne d’arrivée.</div>';return}
+  const NP=["miroirs","hall","asc","entree","galets"],p=NP[runs.indexOf(s)%NP.length];el.style.backgroundImage=`url(img/${p}.jpg)`;el.style.setProperty("--k",`var(--${s.k})`);
+  const when=+s.date===+today?"Aujourd'hui":s.date<today?"À rattraper · "+fmt(s.date):"Prochaine séance · "+JOURS[s.date.getDay()]+" "+fmt(s.date);
+  el.innerHTML=`<div class="kick">${when}</div><div class="big">${T[s.k]} · ${esc(s.txt)}</div><div class="meta">${esc(s.lab)} · semaine ${s.w+1} sur 16</div><div class="btns"><button class="btn" data-done="${s.id}">C'est fait</button><button class="btn sec" data-go="${s.w}">Voir la semaine</button></div>`;
+}
+function mini(i){const r=runs.filter(s=>s.w===i),f=r.filter(isDone).length/r.length,c=2*Math.PI*9;
+  return `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#3a0a17" stroke-width="4"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 12 12)"/></svg>`}
+function weeks(){$("weeks").innerHTML=W.map((w,i)=>`<button class="wk" role="tab" aria-pressed="${i===sel}" data-go="${i}"><small>S${i+1}</small><b>${at(i,0).getDate()}</b>${mini(i)}</button>`).join("")}
+function week(){
+  $("wtitle").textContent=`Semaine ${sel+1} · ${fmt(at(sel,0))} au ${fmt(at(sel,6))}`;$("wtag").textContent=W[sel][0];
+  $("list").innerHTML=S.filter(s=>s.w===sel).map(s=>{const st=state[s.id]||{};
+    return `<div class="row${st.done?" done":""}" style="--k:var(--${s.k})">${icon(s.k)}<div><div class="x">${T[s.k]}${s.k==="R"?" · bonus":""}</div><div class="d">${esc(s.lab)} ${fmt(s.date)} · ${esc(s.txt)}</div></div><button aria-label="Marquer comme faite" data-done="${s.id}">${st.done?"✓":""}</button><textarea id="n-${s.id}" data-note="${s.id}" rows="1" placeholder="Ressenti, allure, eau…"></textarea></div>`}).join("");
+  S.filter(s=>s.w===sel).forEach(s=>{$("n-"+s.id).value=(state[s.id]&&state[s.id].note)||""});
+}
+$("gal").innerHTML=Q.map((q,i)=>`<div class="tile" style="background-image:url(img/${q[1]}.jpg)"><p>${esc(Q[(i+qi+1)%Q.length][0])}</p></div>`).join("");
+function render(){rings();next();weeks();week()}
+function light(){rings();next();weeks();
+  S.filter(s=>s.w===sel).forEach(s=>{const b=document.querySelector(`.row [data-done="${s.id}"]`);if(!b)return;const dn=isDone(s);b.parentElement.classList.toggle("done",dn);b.textContent=dn?"✓":"";
+    const ta=$("n-"+s.id);if(ta&&document.activeElement!==ta)ta.value=(state[s.id]&&state[s.id].note)||""})}
+function local(){try{return JSON.parse(localStorage.getItem("semi")||"{}")}catch(e){return{}}}
+function saveLocal(){try{localStorage.setItem("semi",JSON.stringify(state))}catch(e){}}
+function write(){saveLocal()}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){sel=+g.dataset.go;weeks();week();if(g.closest("#next"))$("wtitle").scrollIntoView({behavior:"smooth",block:"center"});return}
+  const n=e.target.closest("[data-g]");if(n){const gl=$("gal");gl.scrollBy({left:(+n.dataset.g)*gl.firstElementChild.offsetWidth+12*(+n.dataset.g),behavior:"smooth"});return}
+  const d=e.target.closest("[data-done]");if(d){const id=d.dataset.done;state[id]={...(state[id]||{}),done:!isDone(S.find(s=>s.id===id))};light();write(id)}
+});
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("#gal")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){$("gal").scrollBy({left:(e.key==="ArrowRight"?1:-1)*260,behavior:"smooth"})}});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;state[id]={...(state[id]||{}),note:e.target.value};write(id)});
+Object.assign(state,local());render();
+requestAnimationFrame(()=>{const c=document.querySelector('.wk[aria-pressed=true]'),w=$("weeks");if(c)w.scrollLeft=c.offsetLeft-w.offsetLeft-(w.clientWidth-c.offsetWidth)/2});
+$("sync").textContent="Tes séances sont enregistrées sur ce téléphone.";
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
