@@ -46,6 +46,9 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
 .photo{position:relative;border-radius:18px;overflow:hidden;min-height:400px;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:#111 center/cover no-repeat}
 .photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c 72%,#000 100%)}
 .photo>*{position:relative}
+#next{background:var(--card)!important;min-height:0;justify-content:flex-start;padding:20px}
+#next::before{display:none}
+#next .big{font-size:28px}
 .kick{font-size:13px;font-weight:700;color:var(--k,var(--green));text-transform:uppercase}
 .photo .big{font:800 30px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.01em;margin:4px 0}
 .photo .meta{color:#d1d1d6;font-size:15px}
@@ -223,8 +226,8 @@ function rings(){
 }
 function next(){
   const s=runs.find(s=>!isDone(s)&&s.date>=today)||runs.find(s=>!isDone(s)),el=$("next");
-  if(!s){el.style.backgroundImage="url(img/miroirs.jpg)";el.innerHTML='<div class="kick" style="--k:var(--Z)">Prépa terminée</div><div class="big">Plus que la ligne d’arrivée.</div>';return}
-  const NP=["miroirs","hall","asc","entree","galets"],p=NP[runs.indexOf(s)%NP.length];el.style.backgroundImage=`url(img/${p}.jpg)`;el.style.setProperty("--k",`var(--${s.k})`);
+  if(!s){el.innerHTML='<div class="kick" style="--k:var(--Z)">Prépa terminée</div><div class="big">Plus que la ligne d’arrivée.</div>';return}
+  const NP=["miroirs","hall","asc","entree","galets"],p=NP[runs.indexOf(s)%NP.length];el.style.setProperty("--k",`var(--${s.k})`);
   const when=+s.date===+today?"Aujourd'hui":s.date<today?"À rattraper · "+fmt(s.date):"Prochaine séance · "+JOURS[s.date.getDay()]+" "+fmt(s.date);
   el.innerHTML=`<div class="kick">${when}</div><div class="big">${T[s.k]} · ${esc(s.txt)}</div><div class="meta">${esc(s.lab)} · semaine ${s.w+1} sur 16</div><div class="btns"><button class="btn" data-done="${s.id}">C'est fait</button><button class="btn sec" data-go="${s.w}">Voir la semaine</button></div>`;
 }
