@@ -102,6 +102,17 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
 .icb{all:unset;cursor:pointer;border-radius:50%}
 .icb:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .info[aria-expanded=true] .x::after{content:" ⌄"}
+.extra{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.extra label{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.extra input{width:72px;font:16px -apple-system,Inter,sans-serif;background:var(--card2);color:#fff;border:0;border-radius:10px;padding:8px 10px}
+.chip{font:600 13px -apple-system,Inter,sans-serif;border:0;border-radius:999px;padding:8px 12px;min-height:36px;background:var(--card2);color:#d1d1d6;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c);color:#000}
+.tag2{display:inline-block;font-size:12px;font-weight:700;color:#000;background:var(--X);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.alert{grid-column:1/-1;background:#3a1015;border:1px solid #ff453a55}
+.alert b{color:#ff6961}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.stats b{display:block;font:800 clamp(40px,11vw,58px)/1 -apple-system,"SF Pro Rounded",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mute);font-size:14px}
 .foot{color:var(--mute);font-size:13px;margin-top:24px}
 </style>
 </head>
@@ -131,7 +142,10 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
     </div>
     <div class="photo" id="next"></div>
     <div class="card"><div class="t" style="color:var(--mute);font-size:15px">Le mot du coach</div><div class="quote" id="quote" style="margin-top:8px"></div></div>
-    <div class="card"><div class="t" style="color:var(--mute);font-size:15px">Semi de Nice · 4 avril 2027 · 8h</div><div class="count"><b id="jours">J-</b><span>avant le départ · objectif 1h55</span></div></div>
+    <div class="card"><div class="t" style="color:var(--mute);font-size:15px">Semi de Nice · 4 avril 2027 · 8h · objectif 1h55</div>
+      <div class="stats"><div><b id="jours" style="color:var(--cyan)">J-</b><span>avant le départ</span></div><div><b id="kms" style="color:var(--green)">0</b><span>km courus depuis le 14 déc.</span></div></div>
+    </div>
+    <div class="card alert" id="alert" hidden></div>
   </div>
 
   <h2>Programme</h2>
@@ -228,6 +242,18 @@ $("date").textContent=JOURS[new Date().getDay()]+" "+new Date().getDate()+" "+MO
 $("jours").textContent="J-"+Math.max(0,Math.round((new Date(2027,3,4)-today)/864e5));
 const qi=Math.floor(today/864e5)%Q.length;$("quote").textContent=Q[qi][0];
 
+const estKm=s=>s.k==="C"?parseFloat(s.txt):s.k==="A"?Math.round(parseInt(s.txt)/6.25*10)/10:s.k==="B"?6:s.k==="X"?12.5:s.k==="Z"?21.1:0;
+const LIGHT={A:s=>`${Math.max(15,Math.round(parseInt(s.txt)/2))} min très lent`,B:()=>"25 min de footing lent à la place, sans fractionné",C:s=>`${Math.round(parseFloat(s.txt)*2/3)} km très lent, marche autorisée`,R:()=>"1 seul tour du circuit",X:()=>"Footing de 30 min. On refait le test le week-end suivant",Z:()=>""};
+const lightKm=s=>s.k==="A"?Math.round(parseInt(LIGHT.A(s))/6.25*10)/10:s.k==="B"?4:s.k==="C"?Math.round(parseFloat(s.txt)*2/3):s.k==="X"?5:0;
+const kmOf=s=>{const st=state[s.id]||{};return typeof st.km==="number"?st.km:st.light?lightKm(s):estKm(s)};
+const fr=n=>String(Math.round(n*10)/10).replace(".",",");
+function stats(){
+  const done=runs.filter(isDone);$("kms").textContent=fr(done.reduce((t,s)=>t+kmOf(s),0));
+  const last=done.filter(s=>state[s.id].tib).slice(-3).map(s=>state[s.id].tib),al=$("alert");
+  if(last.includes("douleur")){al.hidden=false;al.innerHTML='<b>Tes tibias se plaignent.</b><p class="tip">Tu as noté une douleur récemment. Si elle revient à la sortie suivante ou dure le lendemain : pause, et prends rendez-vous chez un kiné. Mets tes manchons en attendant.</p>'}
+  else if(last.filter(t=>t==="gêne").length>=2){al.hidden=false;al.innerHTML='<b>Petite gêne aux tibias, deux fois.</b><p class="tip">Ralentis un peu, garde tes manchons et n\'oublie pas les montées sur pointes du renfo. Si ça devient une douleur, pause et kiné.</p>'}
+  else al.hidden=true;
+}
 function ring(id,r,f){const c=2*Math.PI*r,e=$(id);e.style.strokeDasharray=c;e.style.strokeDashoffset=c*(1-Math.min(1,f))}
 function rings(){
   const wk=S.filter(s=>s.w===nowWeek),r=wk.filter(s=>s.k!=="R"),rr=wk.filter(s=>s.k==="R");
@@ -240,7 +266,7 @@ function next(){
   if(!s){el.innerHTML='<div class="kick" style="--k:var(--Z)">Prépa terminée</div><div class="big">Plus que la ligne d’arrivée.</div>';return}
   const NP=["miroirs","hall","asc","entree","galets"],p=NP[runs.indexOf(s)%NP.length];el.style.setProperty("--k",`var(--${s.k})`);
   const when=+s.date===+today?"Aujourd'hui":s.date<today?"À rattraper · "+fmt(s.date):"Prochaine séance · "+JOURS[s.date.getDay()]+" "+fmt(s.date);
-  el.innerHTML=`<div class="kick">${when}</div><div class="big">${T[s.k]} · ${esc(s.txt)}</div><div class="meta">${esc(s.lab)} · semaine ${s.w+1} sur 16</div><div class="btns"><button class="btn" data-done="${s.id}">C'est fait</button><button class="btn sec" data-info="${s.id}">Conseils</button></div><div class="more" hidden></div>`;
+  el.innerHTML=`<div class="kick">${when}</div><div class="big">${T[s.k]} · ${esc(s.txt)}</div><div class="meta">${esc(s.lab)} · semaine ${s.w+1} sur 16</div><div class="btns"><button class="btn" data-done="${s.id}">C'est fait</button><button class="btn sec" data-info="${s.id}">Conseils</button>${s.k!=="Z"?`<button class="btn sec" data-sans="${s.id}">Jour sans</button>`:""}</div><div class="more" hidden></div>`;
 }
 function mini(i){const r=runs.filter(s=>s.w===i),f=r.filter(isDone).length/r.length,c=2*Math.PI*9;
   return `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#3a0a17" stroke-width="4"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 12 12)"/></svg>`}
@@ -248,12 +274,12 @@ function weeks(){$("weeks").innerHTML=W.map((w,i)=>`<button class="wk" role="tab
 function week(){
   $("wtitle").textContent=`Semaine ${sel+1} · ${fmt(at(sel,0))} au ${fmt(at(sel,6))}`;$("wtag").textContent=W[sel][0];
   $("list").innerHTML=S.filter(s=>s.w===sel).map(s=>{const st=state[s.id]||{};
-    return `<div class="row${st.done?" done":""}" style="--k:var(--${s.k})"><button class="icb" data-info="${s.id}" aria-label="Voir les conseils">${icon(s.k)}</button><button class="info" data-info="${s.id}" aria-expanded="false"><div class="x">${T[s.k]}${s.k==="R"?" · bonus":""}</div><div class="d">${esc(s.lab)} ${fmt(s.date)} · ${esc(s.txt)}</div></button><button aria-label="Marquer comme faite" data-done="${s.id}">${st.done?"✓":""}</button><textarea id="n-${s.id}" data-note="${s.id}" rows="1" placeholder="Ressenti, allure, eau…"></textarea><div class="more" hidden></div></div>`}).join("");
+    return `<div class="row${st.done?" done":""}" style="--k:var(--${s.k})"><button class="icb" data-info="${s.id}" aria-label="Voir les conseils">${icon(s.k)}</button><button class="info" data-info="${s.id}" aria-expanded="false"><div class="x">${T[s.k]}${s.k==="R"?" · bonus":""}</div><div class="d">${esc(s.lab)} ${fmt(s.date)} · ${st.light?"<b style=\"color:var(--X)\">Version allégée</b> : "+esc(LIGHT[s.k](s)):esc(s.txt)}</div></button><button aria-label="Marquer comme faite" data-done="${s.id}">${st.done?"✓":""}</button>${st.done&&s.k!=="R"?`<div class="extra"><label>km <input type="number" inputmode="decimal" step="0.1" min="0" id="km-${s.id}" data-km="${s.id}" value="${typeof st.km==="number"?st.km:""}" placeholder="${fr(st.light?lightKm(s):estKm(s))}"></label><span style="font-size:13px;color:var(--mute);margin-left:4px">Tibias</span>${["RAS","gêne","douleur"].map((t,j)=>`<button class="chip" style="--c:${["var(--green)","var(--X)","#ff6961"][j]}" data-tib="${s.id}" data-v="${t}" aria-pressed="${st.tib===t}">${["OK","Gêne","Douleur"][j]}</button>`).join("")}</div>`:""}<textarea id="n-${s.id}" data-note="${s.id}" rows="1" placeholder="Ressenti, allure, eau…"></textarea><div class="more" hidden></div></div>`}).join("");
   S.filter(s=>s.w===sel).forEach(s=>{$("n-"+s.id).value=(state[s.id]&&state[s.id].note)||""});
 }
 $("gal").innerHTML=Q.map((q,i)=>`<div class="tile" style="background-image:url(img/${q[1]}.jpg)"><p>${esc(Q[(i+qi+1)%Q.length][0])}</p></div>`).join("");
-function render(){rings();next();weeks();week()}
-function light(){rings();next();weeks();
+function render(){rings();stats();next();weeks();week()}
+function light(){rings();stats();next();weeks();week();
   S.filter(s=>s.w===sel).forEach(s=>{const b=document.querySelector(`.row [data-done="${s.id}"]`);if(!b)return;const dn=isDone(s);b.parentElement.classList.toggle("done",dn);b.textContent=dn?"✓":"";
     const ta=$("n-"+s.id);if(ta&&document.activeElement!==ta)ta.value=(state[s.id]&&state[s.id].note)||""})}
 function local(){try{return JSON.parse(localStorage.getItem("semi")||"{}")}catch(e){return{}}}
@@ -268,18 +294,26 @@ C:()=>`<h4>Allure</h4>${PACE("C",["Sortie longue","6:00-6:40 /km"])}<p>Lente du 
 R:()=>`<h4>3 tours, environ 20 min</h4>${[["Squats","15"],["Fentes","10 / jambe"],["Montées sur pointes de pieds","20"],["Pont fessier sur une jambe","10 / jambe"],["Gainage","45 s"],["Équilibre sur une jambe","30 s / jambe"]].map(v=>PACE("R",v)).join("")}<p>Sans matériel, à la maison. Les montées sur pointes protègent tes tibias : ne les zappe pas.</p>`,
 X:()=>`<h4>Le test</h4><p>15 min d'échauffement lent, puis 10 km le plus vite possible, en partant prudente les 2 premiers km. Moins de 50 min : on vise 1h50 au semi. Sinon, on garde 1h55.</p><h4>Allure repère</h4>${PACE("X",["Pour moins de 50 min","sous 5:00 /km"])}${TIB}`,
 Z:()=>`<h4>Le jour J</h4><p>Départ 8h, Jardin Albert 1er. Mange 2 à 3 h avant, ce que tu as l'habitude de manger.</p><p>Pars prudente les 3 premiers km, puis cale-toi sur ton allure semi, 5:20-5:30 /km. Bois à chaque ravitaillement.</p>${PACE("Z",["Objectif","1h55"])}<p>Et profite : tu l'as préparé pendant 16 semaines.</p>`};
+function sansHTML(s){if(s.k==="Z")return"";const st=state[s.id]||{};
+  return `<h4>Jour sans ?</h4><p>Fatiguée, pas le temps, pas la tête : fais la version allégée plutôt que de sauter la séance.</p><p class="what" style="font-weight:600;color:#fff">${esc(LIGHT[s.k](s))}</p><div class="btns" style="margin-top:8px"><button class="btn" style="--k:var(--X)" data-lightdone="${s.id}">${st.light&&st.done?"Annuler la version allégée":"Fait en version allégée"}</button></div>`}
+function openSans(id,btn){const s=S.find(x=>x.id===id),box=btn.closest("#next"),m=box.querySelector(".more");
+  if(!m.hidden&&m.dataset.v==="sans"){m.hidden=true;return}m.dataset.v="sans";m.innerHTML=sansHTML(s);m.hidden=false}
 function toggleInfo(id,btn){const s=S.find(x=>x.id===id);if(!s)return;
   const box=btn.closest(".row,#next"),m=box&&box.querySelector(".more");if(!m)return;
-  const open=m.hidden;if(open)m.innerHTML=INFO[s.k]();m.hidden=!open;
+  const open=m.hidden;if(open)m.innerHTML=INFO[s.k]()+sansHTML(s);m.hidden=!open;
   box.querySelectorAll(".info").forEach(b=>b.setAttribute("aria-expanded",open))}
 document.addEventListener("click",e=>{
-  const inf=e.target.closest("[data-info]");if(inf){toggleInfo(inf.dataset.info,inf);return}
+  const inf=e.target.closest("[data-info]");if(inf){const mm=inf.closest(".row,#next").querySelector(".more");if(mm)mm.dataset.v="info";toggleInfo(inf.dataset.info,inf);return}
+  const sa=e.target.closest("[data-sans]");if(sa){openSans(sa.dataset.sans,sa);return}
+  const ld=e.target.closest("[data-lightdone]");if(ld){const id=ld.dataset.lightdone,st=state[id]||{},on=!(st.light&&st.done);state[id]={...st,done:on,light:on};delete state[id].km;light();write();return}
+  const tb=e.target.closest("[data-tib]");if(tb){const id=tb.dataset.tib,v=tb.dataset.v,st=state[id]||{};state[id]={...st,tib:st.tib===v?undefined:v};light();write();return}
   const g=e.target.closest("[data-go]");if(g){sel=+g.dataset.go;weeks();week();if(g.closest("#next"))$("wtitle").scrollIntoView({behavior:"smooth",block:"center"});return}
   const n=e.target.closest("[data-g]");if(n){const gl=$("gal");gl.scrollBy({left:(+n.dataset.g)*gl.firstElementChild.offsetWidth+12*(+n.dataset.g),behavior:"smooth"});return}
-  const d=e.target.closest("[data-done]");if(d){const id=d.dataset.done;state[id]={...(state[id]||{}),done:!isDone(S.find(s=>s.id===id))};light();write(id)}
+  const d=e.target.closest("[data-done]");if(d){const id=d.dataset.done;const was=isDone(S.find(s=>s.id===id));state[id]={...(state[id]||{}),done:!was};if(was){delete state[id].light}light();write(id)}
 });
 document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("#gal")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){$("gal").scrollBy({left:(e.key==="ArrowRight"?1:-1)*260,behavior:"smooth"})}});
-document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;state[id]={...(state[id]||{}),note:e.target.value};write(id)});
+document.addEventListener("change",e=>{const kid=e.target.dataset&&e.target.dataset.km;if(kid){const v=parseFloat(String(e.target.value).replace(",","."));state[kid]={...(state[kid]||{})};if(isNaN(v))delete state[kid].km;else state[kid].km=v;stats();write();return}
+  const id=e.target.dataset&&e.target.dataset.note;if(!id)return;state[id]={...(state[id]||{}),note:e.target.value};write(id)});
 Object.assign(state,local());render();
 requestAnimationFrame(()=>{const c=document.querySelector('.wk[aria-pressed=true]'),w=$("weeks");if(c)w.scrollLeft=c.offsetLeft-w.offsetLeft-(w.clientWidth-c.offsetWidth)/2});
 $("sync").textContent="Tes séances sont enregistrées sur ce téléphone.";
