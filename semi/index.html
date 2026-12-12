@@ -85,7 +85,7 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
 .pace{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .pace:first-of-type{border-top:0}
 .pace span{display:flex;align-items:center;gap:10px}
-.pace i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+.pace i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--k)}
 .pace b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tip{color:#d1d1d6;font-size:15px;margin:8px 0 0}
 .foot{color:var(--mute);font-size:13px;margin-top:24px}
@@ -129,6 +129,16 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
   <div class="gal" id="gal"></div>
 
   <div class="grid">
+  <div class="card" id="renfo" style="grid-column:1/-1;margin-top:20px">
+    <div class="t" style="margin-bottom:6px">Ton renfo · 3 tours, environ 20 min</div>
+    <div class="pace" style="--k:var(--R)"><span><i></i>Squats</span><b>15</b></div>
+    <div class="pace" style="--k:var(--R)"><span><i></i>Fentes</span><b>10 / jambe</b></div>
+    <div class="pace" style="--k:var(--R)"><span><i></i>Montées sur pointes de pieds</span><b>20</b></div>
+    <div class="pace" style="--k:var(--R)"><span><i></i>Pont fessier sur une jambe</span><b>10 / jambe</b></div>
+    <div class="pace" style="--k:var(--R)"><span><i></i>Gainage</span><b>45 s</b></div>
+    <div class="pace" style="--k:var(--R)"><span><i></i>Équilibre sur une jambe</span><b>30 s / jambe</b></div>
+    <p class="tip">Sans matériel, à la maison. Les montées sur pointes protègent tes tibias : ne les zappe pas.</p>
+  </div>
     <div class="card"><div class="t" style="margin-bottom:6px">Tes allures</div>
       <div class="pace" style="--k:var(--green)"><span><i></i>Footing</span><b>6:00-6:30 /km</b></div>
       <div class="pace" style="--k:var(--red)"><span><i></i>Allure semi</span><b>5:20-5:30 /km</b></div>
@@ -149,20 +159,20 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
 {
 const T={A:"Footing",B:"Qualité",C:"Sortie longue",R:"Renfo",X:"Test 10 km",Z:"Semi-marathon"};
 const W=[
-["","",[["B",2,"Mer 7h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["Noël","",[["B",2,"Mer","6 × 2 min rapide / 1'30 trot"],["A",4,"Ven","30 min"],["C",6,"Dim","8 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["","",[["B",2,"Mer","3 × 8 min allure semi / 2 min trot"],["A",4,"Ven","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["allégée","",[["B",2,"Mer 7h","10 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["école","",[["B",1,"Mar 14h","3 × 10 min allure semi / 2 min trot"],["A",3,"Jeu 7h","35 min"],["C",6,"Dim","10 km"],["R",0,"Lun soir","20 min à la maison"]]],
-["","",[["B",2,"Mer 7h","5 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["école","",[["A",0,"Lun 16h","40 min"],["B",2,"Mer 14h","2 × 15 min allure semi / 3 min trot"],["C",6,"Dim","12 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["allégée","",[["B",2,"Mer 9h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven midi","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["école","",[["A",0,"Lun 7h","40 min"],["B",2,"Mer 14h","3 × 12 min allure semi / 3 min trot"],["C",6,"Dim","13 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["test","",[["B",2,"Mer 7h","4 × 2 min rapide / 2 min trot, léger"],["A",4,"Ven 7h","35 min"],["X",6,"Dim","10 km à fond. Moins de 50 min : on vise 1h50"],["R",1,"Mar soir","20 min à la maison"]]],
-["","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","14 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["allégée","",[["B",2,"Mer 7h","6 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["","",[["B",2,"Mer 7h","3 × 15 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","16 km"],["R",1,"Mar soir","20 min à la maison"]]],
-["la plus longue","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","18 km lent"],["R",1,"Mar soir","20 min à la maison"]]],
+["","",[["B",2,"Mer 7h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["Noël","",[["B",2,"Mer","6 × 2 min rapide / 1'30 trot"],["A",4,"Ven","30 min"],["C",6,"Dim","8 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["","",[["B",2,"Mer","3 × 8 min allure semi / 2 min trot"],["A",4,"Ven","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["allégée","",[["B",2,"Mer 7h","10 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["école","",[["B",1,"Mar 14h","3 × 10 min allure semi / 2 min trot"],["A",3,"Jeu 7h","35 min"],["C",6,"Dim","10 km"],["R",0,"Lun soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["","",[["B",2,"Mer 7h","5 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["école","",[["A",0,"Lun 16h","40 min"],["B",2,"Mer 14h","2 × 15 min allure semi / 3 min trot"],["C",6,"Dim","12 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["allégée","",[["B",2,"Mer 9h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven midi","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["école","",[["A",0,"Lun 7h","40 min"],["B",2,"Mer 14h","3 × 12 min allure semi / 3 min trot"],["C",6,"Dim","13 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["test","",[["B",2,"Mer 7h","4 × 2 min rapide / 2 min trot, léger"],["A",4,"Ven 7h","35 min"],["X",6,"Dim","10 km à fond. Moins de 50 min : on vise 1h50"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","14 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["allégée","",[["B",2,"Mer 7h","6 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["","",[["B",2,"Mer 7h","3 × 15 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","16 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["la plus longue","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","18 km lent"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
 ["affûtage","",[["B",2,"Mer 7h","2 × 10 min allure semi / 3 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","12 km"],["R",1,"Mar soir","gainage seulement"]]],
 ["course","",[["A",1,"Mar","25 min lent + 4 accélérations de 20 s"],["A",3,"Jeu","20 min très lent"],["Z",6,"Dim 8h","21,1 km. C'est ton jour."],["R",0,"Lun","gainage léger ou rien"]]]
 ];
