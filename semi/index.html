@@ -76,8 +76,8 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
 .row .d{font-size:13px;color:var(--mute)}
 .row .x{font-weight:600}
 .row.done .x{color:var(--mute)}
-.row button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;color:#000;font-weight:800}
-.row.done button{background:var(--k);border-color:var(--k)}
+.row button[data-done]{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;color:#000;font-weight:800}
+.row.done button[data-done]{background:var(--k);border-color:var(--k)}
 .row textarea{grid-column:2/4;font:16px -apple-system,Inter,sans-serif;background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:8px 10px;resize:vertical;min-height:40px}
 .gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:none}
 .tile{flex:none;width:min(64vw,250px);aspect-ratio:3/4;scroll-snap-align:start;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:flex-end;padding:14px;background:#111 center/cover no-repeat}
@@ -91,6 +91,17 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
 .pace i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--k)}
 .pace b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tip{color:#d1d1d6;font-size:15px;margin:8px 0 0}
+.info{all:unset;display:block;cursor:pointer;min-width:0}
+.info .x::after{content:" ›";color:var(--mute);font-weight:500}
+.info:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:8px}
+.more{grid-column:1/-1;background:#2c2c2e;border-radius:14px;padding:4px 14px 12px;margin-top:2px}
+.more h4{font-size:13px;color:var(--mute);text-transform:uppercase;margin:12px 0 4px;font-weight:600}
+.more p{margin:4px 0;color:#e5e5ea;font-size:15px}
+.more .pace{padding:7px 0}
+#next .more{background:#2c2c2e;margin-top:14px}
+.icb{all:unset;cursor:pointer;border-radius:50%}
+.icb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.info[aria-expanded=true] .x::after{content:" ⌄"}
 .foot{color:var(--mute);font-size:13px;margin-top:24px}
 </style>
 </head>
@@ -162,20 +173,20 @@ h2{font:700 22px/1.2 -apple-system,"SF Pro Display",Inter,sans-serif;margin:34px
 {
 const T={A:"Footing",B:"Qualité",C:"Sortie longue",R:"Renfo",X:"Test 10 km",Z:"Semi-marathon"};
 const W=[
-["","",[["B",2,"Mer 7h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["Noël","",[["B",2,"Mer","6 × 2 min rapide / 1'30 trot"],["A",4,"Ven","30 min"],["C",6,"Dim","8 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["","",[["B",2,"Mer","3 × 8 min allure semi / 2 min trot"],["A",4,"Ven","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["allégée","",[["B",2,"Mer 7h","10 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["école","",[["B",1,"Mar 14h","3 × 10 min allure semi / 2 min trot"],["A",3,"Jeu 7h","35 min"],["C",6,"Dim","10 km"],["R",0,"Lun soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["","",[["B",2,"Mer 7h","5 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["école","",[["A",0,"Lun 16h","40 min"],["B",2,"Mer 14h","2 × 15 min allure semi / 3 min trot"],["C",6,"Dim","12 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["allégée","",[["B",2,"Mer 9h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven midi","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["école","",[["A",0,"Lun 7h","40 min"],["B",2,"Mer 14h","3 × 12 min allure semi / 3 min trot"],["C",6,"Dim","13 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["test","",[["B",2,"Mer 7h","4 × 2 min rapide / 2 min trot, léger"],["A",4,"Ven 7h","35 min"],["X",6,"Dim","10 km à fond. Moins de 50 min : on vise 1h50"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","14 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["allégée","",[["B",2,"Mer 7h","6 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["","",[["B",2,"Mer 7h","3 × 15 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","16 km"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
-["la plus longue","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","18 km lent"],["R",1,"Mar soir","Circuit renfo, 20 min (détail plus bas)"]]],
+["","",[["B",2,"Mer 7h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["Noël","",[["B",2,"Mer","6 × 2 min rapide / 1'30 trot"],["A",4,"Ven","30 min"],["C",6,"Dim","8 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["","",[["B",2,"Mer","3 × 8 min allure semi / 2 min trot"],["A",4,"Ven","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["allégée","",[["B",2,"Mer 7h","10 × 1 min rapide / 1 min trot"],["A",4,"Ven 7h","30 min"],["C",6,"Dim","7 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["école","",[["B",1,"Mar 14h","3 × 10 min allure semi / 2 min trot"],["A",3,"Jeu 7h","35 min"],["C",6,"Dim","10 km"],["R",0,"Lun soir","Circuit renfo, 20 min"]]],
+["","",[["B",2,"Mer 7h","5 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["école","",[["A",0,"Lun 16h","40 min"],["B",2,"Mer 14h","2 × 15 min allure semi / 3 min trot"],["C",6,"Dim","12 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["allégée","",[["B",2,"Mer 9h","8 × 1 min rapide / 1 min trot"],["A",4,"Ven midi","35 min"],["C",6,"Dim","9 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["école","",[["A",0,"Lun 7h","40 min"],["B",2,"Mer 14h","3 × 12 min allure semi / 3 min trot"],["C",6,"Dim","13 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["test","",[["B",2,"Mer 7h","4 × 2 min rapide / 2 min trot, léger"],["A",4,"Ven 7h","35 min"],["X",6,"Dim","10 km à fond. Moins de 50 min : on vise 1h50"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","14 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["allégée","",[["B",2,"Mer 7h","6 × 3 min rapide / 2 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","11 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["","",[["B",2,"Mer 7h","3 × 15 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","16 km"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
+["la plus longue","",[["B",2,"Mer 7h","2 × 20 min allure semi / 3 min trot"],["A",4,"Ven 7h","40 min"],["C",6,"Dim","18 km lent"],["R",1,"Mar soir","Circuit renfo, 20 min"]]],
 ["affûtage","",[["B",2,"Mer 7h","2 × 10 min allure semi / 3 min trot"],["A",4,"Ven 7h","35 min"],["C",6,"Dim","12 km"],["R",1,"Mar soir","gainage seulement"]]],
 ["course","",[["A",1,"Mar","25 min lent + 4 accélérations de 20 s"],["A",3,"Jeu","20 min très lent"],["Z",6,"Dim 8h","21,1 km. C'est ton jour."],["R",0,"Lun","gainage léger ou rien"]]]
 ];
@@ -229,7 +240,7 @@ function next(){
   if(!s){el.innerHTML='<div class="kick" style="--k:var(--Z)">Prépa terminée</div><div class="big">Plus que la ligne d’arrivée.</div>';return}
   const NP=["miroirs","hall","asc","entree","galets"],p=NP[runs.indexOf(s)%NP.length];el.style.setProperty("--k",`var(--${s.k})`);
   const when=+s.date===+today?"Aujourd'hui":s.date<today?"À rattraper · "+fmt(s.date):"Prochaine séance · "+JOURS[s.date.getDay()]+" "+fmt(s.date);
-  el.innerHTML=`<div class="kick">${when}</div><div class="big">${T[s.k]} · ${esc(s.txt)}</div><div class="meta">${esc(s.lab)} · semaine ${s.w+1} sur 16</div><div class="btns"><button class="btn" data-done="${s.id}">C'est fait</button><button class="btn sec" data-go="${s.w}">Voir la semaine</button></div>`;
+  el.innerHTML=`<div class="kick">${when}</div><div class="big">${T[s.k]} · ${esc(s.txt)}</div><div class="meta">${esc(s.lab)} · semaine ${s.w+1} sur 16</div><div class="btns"><button class="btn" data-done="${s.id}">C'est fait</button><button class="btn sec" data-info="${s.id}">Conseils</button></div><div class="more" hidden></div>`;
 }
 function mini(i){const r=runs.filter(s=>s.w===i),f=r.filter(isDone).length/r.length,c=2*Math.PI*9;
   return `<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#3a0a17" stroke-width="4"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 12 12)"/></svg>`}
@@ -237,7 +248,7 @@ function weeks(){$("weeks").innerHTML=W.map((w,i)=>`<button class="wk" role="tab
 function week(){
   $("wtitle").textContent=`Semaine ${sel+1} · ${fmt(at(sel,0))} au ${fmt(at(sel,6))}`;$("wtag").textContent=W[sel][0];
   $("list").innerHTML=S.filter(s=>s.w===sel).map(s=>{const st=state[s.id]||{};
-    return `<div class="row${st.done?" done":""}" style="--k:var(--${s.k})">${icon(s.k)}<div><div class="x">${T[s.k]}${s.k==="R"?" · bonus":""}</div><div class="d">${esc(s.lab)} ${fmt(s.date)} · ${esc(s.txt)}</div></div><button aria-label="Marquer comme faite" data-done="${s.id}">${st.done?"✓":""}</button><textarea id="n-${s.id}" data-note="${s.id}" rows="1" placeholder="Ressenti, allure, eau…"></textarea></div>`}).join("");
+    return `<div class="row${st.done?" done":""}" style="--k:var(--${s.k})"><button class="icb" data-info="${s.id}" aria-label="Voir les conseils">${icon(s.k)}</button><button class="info" data-info="${s.id}" aria-expanded="false"><div class="x">${T[s.k]}${s.k==="R"?" · bonus":""}</div><div class="d">${esc(s.lab)} ${fmt(s.date)} · ${esc(s.txt)}</div></button><button aria-label="Marquer comme faite" data-done="${s.id}">${st.done?"✓":""}</button><textarea id="n-${s.id}" data-note="${s.id}" rows="1" placeholder="Ressenti, allure, eau…"></textarea><div class="more" hidden></div></div>`}).join("");
   S.filter(s=>s.w===sel).forEach(s=>{$("n-"+s.id).value=(state[s.id]&&state[s.id].note)||""});
 }
 $("gal").innerHTML=Q.map((q,i)=>`<div class="tile" style="background-image:url(img/${q[1]}.jpg)"><p>${esc(Q[(i+qi+1)%Q.length][0])}</p></div>`).join("");
@@ -248,7 +259,21 @@ function light(){rings();next();weeks();
 function local(){try{return JSON.parse(localStorage.getItem("semi")||"{}")}catch(e){return{}}}
 function saveLocal(){try{localStorage.setItem("semi",JSON.stringify(state))}catch(e){}}
 function write(){saveLocal()}
+const PACE=(n,v)=>`<div class="pace" style="--k:var(--${n})"><span><i></i>${v[0]}</span><b>${v[1]}</b></div>`;
+const TIB='<h4>Tibias</h4><p>Une douleur qui revient à chaque sortie, ou qui dure le lendemain : pause et kiné.</p>';
+const INFO={
+A:()=>`<h4>Allure</h4>${PACE("A",["Footing","6:00-6:30 /km"])}<p>Sans montre : tu dois pouvoir parler en phrases complètes. Si tu ne peux plus, ralentis.</p><h4>Où</h4><p>Le matin, la Prom depuis Carras : éclairée, plate, déjà du monde à 7h.</p><h4>Avant de partir</h4><p>Un grand verre d'eau, et ta bouteille si tu dépasses 30 min.</p>${TIB}`,
+B:()=>`<h4>Allures</h4>${PACE("B",["Allure semi","5:20-5:30 /km"])}${PACE("B",["Rapide","4:40-4:55 /km"])}<p>Rapide, mais contrôlé : tu ne peux plus parler, tu n'es pas à fond.</p><h4>Déroulé</h4><p>15 min d'échauffement très lent, puis les répétitions, puis 10 min de retour au calme. Entre chaque, tu trottines, tu ne t'arrêtes jamais.</p><h4>Fractionnés discrets</h4><p>De lampadaire en lampadaire : tu accélères jusqu'au suivant, puis tu trottines jusqu'à l'autre. Saute-en un ou deux pour que ça dure environ 1 min.</p><h4>Où</h4><p>Simone Veil en journée (plat, sans feux), ou la Prom le matin.</p>${TIB}`,
+C:()=>`<h4>Allure</h4>${PACE("C",["Sortie longue","6:00-6:40 /km"])}<p>Lente du début à la fin. C'est la distance qui compte, pas la vitesse.</p><h4>Parcours</h4><p>De Carras vers le port, environ 6 km aller. Pour allonger, ajoute un aller-retour vers l'aéroport. Pour changer : le bord de mer de Saint-Laurent vers Cagnes.</p><h4>Pour tenir</h4><p>Découpe en 3 morceaux avec un repère à chaque fois, une playlist ou un podcast rien que pour ces sorties, et ta flasque d'eau.</p>${TIB}`,
+R:()=>`<h4>3 tours, environ 20 min</h4>${[["Squats","15"],["Fentes","10 / jambe"],["Montées sur pointes de pieds","20"],["Pont fessier sur une jambe","10 / jambe"],["Gainage","45 s"],["Équilibre sur une jambe","30 s / jambe"]].map(v=>PACE("R",v)).join("")}<p>Sans matériel, à la maison. Les montées sur pointes protègent tes tibias : ne les zappe pas.</p>`,
+X:()=>`<h4>Le test</h4><p>15 min d'échauffement lent, puis 10 km le plus vite possible, en partant prudente les 2 premiers km. Moins de 50 min : on vise 1h50 au semi. Sinon, on garde 1h55.</p><h4>Allure repère</h4>${PACE("X",["Pour moins de 50 min","sous 5:00 /km"])}${TIB}`,
+Z:()=>`<h4>Le jour J</h4><p>Départ 8h, Jardin Albert 1er. Mange 2 à 3 h avant, ce que tu as l'habitude de manger.</p><p>Pars prudente les 3 premiers km, puis cale-toi sur ton allure semi, 5:20-5:30 /km. Bois à chaque ravitaillement.</p>${PACE("Z",["Objectif","1h55"])}<p>Et profite : tu l'as préparé pendant 16 semaines.</p>`};
+function toggleInfo(id,btn){const s=S.find(x=>x.id===id);if(!s)return;
+  const box=btn.closest(".row,#next"),m=box&&box.querySelector(".more");if(!m)return;
+  const open=m.hidden;if(open)m.innerHTML=INFO[s.k]();m.hidden=!open;
+  box.querySelectorAll(".info").forEach(b=>b.setAttribute("aria-expanded",open))}
 document.addEventListener("click",e=>{
+  const inf=e.target.closest("[data-info]");if(inf){toggleInfo(inf.dataset.info,inf);return}
   const g=e.target.closest("[data-go]");if(g){sel=+g.dataset.go;weeks();week();if(g.closest("#next"))$("wtitle").scrollIntoView({behavior:"smooth",block:"center"});return}
   const n=e.target.closest("[data-g]");if(n){const gl=$("gal");gl.scrollBy({left:(+n.dataset.g)*gl.firstElementChild.offsetWidth+12*(+n.dataset.g),behavior:"smooth"});return}
   const d=e.target.closest("[data-done]");if(d){const id=d.dataset.done;state[id]={...(state[id]||{}),done:!isDone(S.find(s=>s.id===id))};light();write(id)}
